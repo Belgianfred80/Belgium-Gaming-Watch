@@ -2,8 +2,8 @@
 
 | Champ | Valeur |
 |---|---|
-| Dernière vérification | 26/12/2026 à 11:49 UTC |
-| Alertes totales | 67 |
+| Dernière vérification | 27/12/2026 à 11:56 UTC |
+| Alertes totales | 65 |
 | Nouvelles depuis la veille | 0 |
 | Sources interrogées | 14 |
 
