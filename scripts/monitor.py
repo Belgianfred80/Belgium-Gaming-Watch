@@ -1987,7 +1987,17 @@ def main() -> None:
     ]
     Path('status.md').write_text('\n'.join(status_lines), encoding='utf-8')
     print('✅ status.md généré')
-
+    # ── latest.json : etat resume pour le module ON AIR ──
+    ko = sum(1 for r in results.values() if r.get('status') != 'ok')
+    Path('latest.json').write_text(
+        json.dumps({
+            'state': 'down' if ko else 'ok',
+            'value': f'{ko} KO' if ko else f'{new_count} new',
+            't': datetime.now(timezone.utc).isoformat(timespec='seconds'),
+        }, ensure_ascii=False),
+        encoding='utf-8',
+    )
+    print('✅ latest.json généré')
     data_path.write_text(
         json.dumps({'urls': sorted(current_urls), 'last_run': run_time},
                    ensure_ascii=False, indent=2),
