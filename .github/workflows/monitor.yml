@@ -51,13 +51,28 @@ jobs:
         run: playwright install-deps chromium
 
       - name: Lancer la veille
+        id: veille
+        continue-on-error: true
         run: python scripts/monitor.py
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
 
-      - name: Committer les resultats
+      - name: Signaler une veille en echec
+        if: steps.veille.outcome == 'failure'
         run: |
+          echo "La veille a echoue. Voir l'etape 'Lancer la veille'."
+          exit 1
+
+      - name: Committer les resultats
+        if: always()
+        run: |
+          # Si quoi que ce soit a echoue, le fichier d etat doit le dire,
+          # meme si le script n a pas pu l ecrire lui-meme.
+          if [ "${{ job.status }}" != "success" ]; then
+            printf '{"state":"down","value":"%s","t":"%s"}' "${{ job.status }}" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > latest.json
+          fi
+          cat latest.json
           git config user.name "GitHub Actions"
           git config user.email "actions@github.com"
           git add index.html status.md latest.json data/
